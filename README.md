@@ -38,4 +38,4 @@ A simple web application for creating and managing personal todo notes. The app 
    npm run dev
    ```
 
-4. Open [http://localhost:4000](http://localhost:4000).
+4. Open [http://localhost:4000](https://todo-app-flame-five-40.vercel.app).

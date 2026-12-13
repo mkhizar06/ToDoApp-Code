@@ -1,4 +1,3 @@
-
 import express from 'express';
 import dotenv from 'dotenv/config';
 import mongoose from 'mongoose';
@@ -13,6 +12,28 @@ app.set("view engine", "ejs");
 // Static Server files of public folder
 app.use(express.static("public"));
 app.use(express.urlencoded({extended:true})); //to get the data from the form
+
+let databaseConnection;
+
+async function connectDatabase() {
+  if (mongoose.connection.readyState === 1) return;
+
+  if (!databaseConnection) {
+    databaseConnection = mongoose.connect(process.env.MONGO_URI);
+  }
+
+  await databaseConnection;
+}
+
+app.use(async (req, res, next) => {
+  try {
+    await connectDatabase();
+    next();
+  } catch (error) {
+    console.error("Error while connecting to database:", error);
+    res.status(500).send("Database connection failed");
+  }
+});
 
 // Creating Schema
 const todoSchema = new mongoose.Schema({
@@ -138,13 +159,17 @@ app.delete("/todo/:id", async (req, res) => {
   }
 });
 
-mongoose
-  .connect(process.env.MONGO_URI)
-  .then(() => {
-    console.log("connected to database");
-
-    app.listen(4000, () =>
-      console.log(`Server is running at http://localhost:4000`),
+if (!process.env.VERCEL) {
+  connectDatabase()
+    .then(() => {
+      console.log("connected to database");
+      app.listen(4000, () =>
+        console.log("Server is running at http://localhost:4000"),
+      );
+    })
+    .catch((error) =>
+      console.error(`${error}: error while connecting to database`),
     );
-  })
-  .catch((e) => console.error(`${e}: error while connecting to database`));
+}
+
+export default app;

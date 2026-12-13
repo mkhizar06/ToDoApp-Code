@@ -52,7 +52,7 @@
     display: none;
   }
 
-  .todo[hidden] {
+  .todo-container .todo[hidden] {
     display: none;
   }
   
